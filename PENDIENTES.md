@@ -6,7 +6,7 @@ Estado: pendiente
 
 Fecha: 2026-12-26
 
-No se corrió nada contra MySQL 8, que es el motor de PROD: en esta máquina solo hay MariaDB 11.8. Antes de desplegar, correr las dos suites (`npm test`) con `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD` apuntando a un MySQL 8 descartable.
+No se corrió nada contra MySQL 8, que es el motor de PROD: en esta máquina solo hay MariaDB 11.8. Antes de desplegar, correr las suites (`npm test`) con `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD` apuntando a un MySQL 8 descartable.
 
 ----------
 
@@ -17,6 +17,16 @@ Estado: pendiente
 Fecha: 2026-12-26
 
 El cliente FCM se probó contra un servidor simulado. Falta crear el proyecto Firebase, documentar cómo hacerlo (SPECS 4.2) y mandar un push a un teléfono.
+
+----------
+
+**Probar la página en un teléfono Android**
+
+Estado: pendiente
+
+Fecha: 2026-12-26
+
+La página se probó en Chrome 159 de escritorio con perfil de Android. El emulador de esta máquina no sirve: sin KVM, Chrome se cierra con cualquier página. Pasos en `backend/README.md`, "Probar en un Android". Revisar sobre todo los permisos de cámara y micrófono, el cambio de cámara, el audio por el altavoz y qué pasa al bloquear la pantalla. También falta Safari de iOS (SPECS 13, criterios 6 y 11).
 
 ----------
 
