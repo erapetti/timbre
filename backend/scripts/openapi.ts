@@ -38,6 +38,7 @@ const schemas: Record<string, object> = {
   Event: { ...obj({ type: { enum: ['visit_state', 'message', 'call_accepted', 'signal', 'stop_ringing', 'ring_again', 'error'] }, visit_id: uuid, seq: int, ts: date }, 'Ver docs/EVENTOS.md'), additionalProperties: true },
   CreatedVisit: obj({ visit_id: uuid, visit_token: str, state }),
   VisitorVisit: obj(visitorVisit),
+  VisitorActed: { ...obj({ ...visitorVisit, seq: int }), description: 'seq permite ordenar esta respuesta con los visit_state del stream' },
   VisitorPoll: obj({ ...visitorVisit, last_seq: int, events: arr(ref('Event')) }),
   MemberVisit: obj({
     visit_id: uuid, state, phase: { enum: [1, 2] }, quiet: bool, test: bool, created_at: date, owner: bool, owner_member: nullable(ref('MemberRef')),
@@ -92,7 +93,7 @@ const routes: Record<string, Op> = {
   [`POST ${P}/public/{token}/visits`]: { auth: 'none', summary: 'Timbrar. Devuelve 200 con la misma visita si visit_token corresponde a una activa', body: S.CreateVisit, ok: [201, ''], res: 'CreatedVisit', errors: [403, 404, 422, 429] },
   [`GET ${P}/public/visits/{id}`]: { auth: 'visitor', summary: 'Estado y eventos (polling)', query: { after: 'Devuelve solo los eventos con seq mayor' }, res: 'VisitorPoll', errors: [401, 410] },
   [`GET ${P}/public/visits/{id}/events`]: { auth: 'visitor', summary: 'Eventos por SSE. Acepta Last-Event-ID; 204 si la visita terminó y no hay nada nuevo', ok: [200, 'text/event-stream'], errors: [401, 410] },
-  [`POST ${P}/public/visits/{id}/actions`]: { auth: 'visitor', summary: 'Acciones del visitante. leave_message responde 201 con {seq, remaining}', body: S.VisitorAction, res: 'VisitorVisit', errors: [401, 403, 409, 410, 422, 429] },
+  [`POST ${P}/public/visits/{id}/actions`]: { auth: 'visitor', summary: 'Acciones del visitante. leave_message responde 201 con {seq, remaining}', body: S.VisitorAction, res: 'VisitorActed', errors: [401, 403, 409, 410, 422, 429] },
   [`POST ${P}/public/visits/{id}/signal`]: { auth: 'visitor', summary: 'Señalización WebRTC. bye cuelga', body: S.Signal, ok: [204, ''], errors: [401, 409, 410] },
   [`POST ${P}/public/visits/{id}/message`]: { auth: 'visitor', summary: 'Mensaje de texto y/o audio, solo en EXPIRED y hasta 3 por visita', form: obj({ text: { ...str, maxLength: 280 }, audio: { ...str, format: 'binary' } }), ok: [201, ''], res: 'MessageSent', errors: [401, 403, 409, 410, 413, 415, 422, 429] },
   [`POST ${P}/invites/{code}/accept`]: { auth: 'none', summary: 'Vincular un teléfono con un código de invitación', body: S.AcceptInvite, ok: [201, ''], res: 'Linked', errors: [404, 422, 429] },

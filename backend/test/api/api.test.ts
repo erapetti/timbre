@@ -305,6 +305,81 @@ describe('API de miembros', () => {
   });
 });
 
+describe('límites y superficie expuesta', () => {
+  const from = (n: number) => ({ 'x-real-ip': `10.77.0.${n}` });
+  test('solo responden las rutas propias', async () => {
+    for (const u of ['/', '/_next/image?url=%2Fx.png&w=64&q=75', '/_next/static/chunks/x.js', '/no-existe', '/appx', '//']) {
+      const r = await s.call('GET', u);
+      assert.deepEqual([r.status, r.text], [404, 'No existe'], u);
+    }
+  });
+
+  test('un upgrade con una ruta inválida no afecta al servidor', async () => {
+    const { connect } = await import('node:net');
+    const c = connect(Number(new URL(s.base).port), '127.0.0.1');
+    c.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
+    await new Promise((r) => c.once('close', r).once('error', () => {}));
+    assert.equal((await s.call('GET', '/healthz')).status, 200);
+  });
+
+  test('timbrazos por IP; en IPv6 cuenta el prefijo /64', async () => {
+    const ring = (ip: string) => s.call('POST', `/t/${SEED.qrToken}x`, { headers: { 'x-real-ip': ip } }).then((r) => r.status);
+    const st: number[] = [];
+    for (let i = 1; i <= 5; i++) st.push(await ring(`2001:db8:1:1::${i}`));
+    assert.deepEqual(st, [404, 404, 404, 404, 429]);
+    assert.equal(await ring('2001:db8:1:2::1'), 404);
+  });
+
+  test('pedidos por IP a la API pública', async () => {
+    const all = await Promise.all(Array.from({ length: 80 }, () => s.call('GET', '/t/x', { headers: from(1) })));
+    assert.ok(all.some((r) => r.status === 429));
+    assert.equal((await s.call('GET', '/t/x', { headers: from(2) })).status, 404);
+  });
+
+  test('alternar pedir llamada y colgar no hace sonar sin límite a la casa', async () => {
+    const v = await s.ring();
+    const st: number[] = [];
+    for (let i = 0; i < 14; i++) st.push((await s.call('POST', `${pub(v.id)}/actions`, { token: v.token, headers: from(3), body: i % 2 ? { type: 'hangup' } : { type: 'request_call', media: 'audio' } })).status);
+    assert.equal(st[0], 200);
+    assert.equal(st.at(-1), 429);
+  });
+
+  test('hasta 5 streams por visita, y se liberan al cerrarse', async () => {
+    const v = await s.ring();
+    const url = `${pub(v.id)}/events?t=${v.token}`;
+    const list = await Promise.all(Array.from({ length: 6 }, () => s.sse(url, from(4))));
+    assert.deepEqual(list.map((x) => x.status).sort(), [200, 200, 200, 200, 200, 429]);
+    for (const x of list) x.close();
+    for (let i = 0; ; i++) {
+      const again = await s.sse(url, from(5));
+      again.close();
+      if (again.status === 200) break;
+      assert.ok(i < 20, 'los streams cerrados no se liberaron');
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+
+  test('tope de señales por visita', async () => {
+    const v = await s.ring();
+    await s.call('POST', `${pub(v.id)}/actions`, { token: v.token, body: { type: 'request_call', media: 'audio' } });
+    await s.call('POST', `${mem(v.id)}/actions`, { token: ana.token, body: { type: 'accept_call' } });
+    await s.db.run('UPDATE visit SET event_seq = 1000 WHERE state = ?', ['CALL_CONNECTING']);
+    assert.equal((await s.call('POST', `${pub(v.id)}/signal`, { token: v.token, body: { kind: 'ice', data: {} } })).json.error.code, 'too_many_signals');
+    assert.equal((await s.call('POST', `${pub(v.id)}/signal`, { token: v.token, body: { kind: 'bye' } })).status, 204);
+  });
+
+  test('una visita anterior a la rotación no revela el QR nuevo', async () => {
+    const r = await s.call('POST', `/t/${SEED.qrToken}`, { headers: from(6) });
+    const loc = r.headers.get('location')!;
+    const rot = await s.call('POST', '/api/v1/household/rotate-qr', { token: ana.token });
+    const token = new URL(rot.json.qr_url).pathname.split('/').pop()!;
+    await s.call('POST', `${mem(/\/v\/([^?]+)/.exec(loc)![1]!)}/actions`, { token: ana.token, body: { type: 'message', text: 'x', finish: true } });
+    const page = await s.call('GET', loc);
+    assert.match(page.text, /Volver al inicio/);
+    assert.ok(!page.text.includes(token));
+  });
+});
+
 test('métricas solo desde la propia máquina; la IP no se puede falsear con el header interno', async () => {
   assert.match((await s.call('GET', '/metrics')).text, /timbre_visits\{state="ENDED"\} 2/);
   assert.equal((await s.call('GET', '/metrics', { headers: { 'x-real-ip': '1.2.3.4' } })).status, 404);

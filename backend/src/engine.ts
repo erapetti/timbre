@@ -32,6 +32,8 @@ export const VISIT_TOKEN_GRACE_MS = 15 * 60_000;
 export const VISITOR_GONE_MS = 60_000;
 export const MAX_MESSAGES = 3;
 export const RING_TTL_S = 60;
+/** Tope de eventos por visita: una llamada usa unas decenas; más es un cliente que intenta llenar la base. */
+export const MAX_SIGNAL_SEQ = 1000;
 const MESSAGE_TTL_S = 24 * 3600;
 const HOUR = 3600_000;
 const ACTIVE = "state NOT IN ('ENDED','EXPIRED','CANCELLED')";
@@ -290,6 +292,7 @@ export class Engine {
       const v = await this.lockVisit(q, visitId);
       if (from !== 'visitor' && v.ownerMemberId !== from.memberId) throw new ApiError(403, 'not_owner', 'Solo puede hacerlo quien atiende la visita');
       if (v.state !== 'CALL_CONNECTING' && v.state !== 'IN_CALL') throw new ApiError(409, 'invalid_state', 'No hay una llamada en curso', { state: v.state });
+      if (v.eventSeq >= MAX_SIGNAL_SEQ) throw new ApiError(429, 'too_many_signals', 'Demasiados mensajes en esta llamada');
       const eff: StreamEffect = { audience: from === 'visitor' ? 'member' : 'visitor', to: from === 'visitor' ? { only: v.ownerMemberId! } : {}, type: 'signal', data: { kind, data } };
       await this.emit(q, v, [eff], false, [], [], new Map());
     });

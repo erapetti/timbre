@@ -20,23 +20,13 @@ El cliente FCM se probó contra un servidor simulado. Falta crear el proyecto Fi
 
 ----------
 
-**Completar la página del visitante**
-
-Estado: pendiente
-
-Fecha: 2026-12-26
-
-Faltan llamada de voz y video (WebRTC), grabación de audio, textos en inglés y tests E2E con Playwright. La API que necesitan está hecha. SPECS 6.2 a 6.5.
-
-----------
-
 **Instalación del servidor**
 
 Estado: pendiente
 
 Fecha: 2026-12-26
 
-Guía o script con nginx (TLS, SSE, WebSocket, límites por IP y página 429), MySQL, coturn, la unit `timbre.service` y los backups diarios. Los límites por IP de nginx no tienen reemplazo completo en el backend. SPECS 8.1, 9.4, 9.5 y 10.2.
+Guía o script con nginx (TLS, SSE, WebSocket, límites por IP y página 429), MySQL, coturn, la unit `timbre.service` y los backups diarios. El backend ya aplica los límites por IP; falta que nginx no registre los `?t=` (ver IMPLEMENTATION_HINTS.md). SPECS 8.1, 9.4, 9.5 y 10.2.
 
 ----------
 
@@ -46,7 +36,7 @@ Estado: pendiente
 
 Fecha: 2026-12-26
 
-Hoy se cumple SPECS 7.2: 60 s sin señal del visitante cancelan la visita. Si bloquea el celular mientras espera, puede cancelarse cuando alguien ya está yendo a abrir. Requiere una decisión del cliente.
+Hoy se cumple SPECS 7.2: 60 s sin señal del visitante cancelan la visita. La página mantiene la pantalla encendida, pero si la persona bloquea el celular a mano la visita puede cancelarse cuando alguien ya está yendo a abrir. Requiere una decisión del cliente.
 
 ----------
 

@@ -1,10 +1,10 @@
 import { api } from '../../src/http/api.ts';
-import { ApiError } from '../../src/util.ts';
+import { ApiError, sameSecret } from '../../src/util.ts';
 
 export const dynamic = 'force-dynamic';
 export const GET = api(async ({ req, rt, ip }) => {
   const { metricsToken } = rt.config;
-  const allowed = metricsToken ? req.headers.get('authorization') === `Bearer ${metricsToken}` : ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+  const allowed = metricsToken ? sameSecret(req.headers.get('authorization') ?? '', `Bearer ${metricsToken}`) : ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
   if (!allowed) throw new ApiError(404, 'not_found', 'No existe');
   const m = rt.engine.metrics;
   const states = await rt.db.rows('SELECT state, COUNT(*) AS n FROM visit GROUP BY state');

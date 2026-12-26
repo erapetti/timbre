@@ -25,9 +25,17 @@ function clientIp(req: IncomingMessage): string {
   return LOOPBACK.has(peer) && typeof real === 'string' && real ? real : peer;
 }
 
+/** Solo hay rutas propias: lo que Next expone por su cuenta (/_next, optimizador de imágenes, su 404) no hace falta. */
+const ROUTES = /^\/(?:t\/|api\/v1\/|app(?:[/?]|$)|privacy(?:\?|$)|healthz(?:\?|$)|metrics(?:\?|$))/;
+
 const server = createServer((req, res) => {
+  res.setHeader('x-content-type-options', 'nosniff');
   req.headers['x-timbre-ip'] = clientIp(req); // pisa cualquier valor que mande el cliente
   if (config.production) res.setHeader('strict-transport-security', 'max-age=31536000');
+  if (!ROUTES.test(req.url ?? '')) {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end('No existe');
+    return;
+  }
   handle(req, res).catch((err) => {
     log('error', 'Falló un request', { err });
     if (!res.headersSent) res.statusCode = 500;
@@ -36,7 +44,7 @@ const server = createServer((req, res) => {
 });
 server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => socket.destroy());
-  if (new URL(req.url ?? '/', 'http://x').pathname === '/ws/member') void ws.upgrade(req, socket, head);
+  if (/^\/ws\/member(\?|$)/.test(req.url ?? '')) void ws.upgrade(req, socket, head);
   else if (dev) void upgradeNext(req, socket, head);
   else socket.destroy();
 });

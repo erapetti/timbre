@@ -535,7 +535,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VisitorVisit"
+                  "$ref": "#/components/schemas/VisitorActed"
                 }
               }
             }
@@ -3109,6 +3109,71 @@
             ]
           }
         }
+      },
+      "VisitorActed": {
+        "type": "object",
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "enum": [
+              "RINGING_P1",
+              "RINGING_P2",
+              "GOING",
+              "CALL_REQUESTED",
+              "CALL_CONNECTING",
+              "IN_CALL",
+              "ENDED",
+              "EXPIRED",
+              "CANCELLED"
+            ]
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "notice": {
+            "enum": [
+              "going_no_call",
+              "arriving",
+              "contacting_owner",
+              "call_retrying",
+              "call_failed",
+              null
+            ]
+          },
+          "call_media": {
+            "enum": [
+              "audio",
+              "video",
+              null
+            ]
+          },
+          "going_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "can_leave_message": {
+            "type": "boolean"
+          },
+          "declined": {
+            "type": "boolean"
+          },
+          "call_duration_s": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "seq": {
+            "type": "integer"
+          }
+        },
+        "description": "seq permite ordenar esta respuesta con los visit_state del stream"
       },
       "VisitorPoll": {
         "type": "object",

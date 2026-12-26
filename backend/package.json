@@ -16,9 +16,10 @@
     "timbre": "node bin/timbre.ts",
     "db:reset": "node bin/timbre.ts seed",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:engine && npm run test:api",
+    "test": "npm run test:engine && npm run test:api && npm run test:e2e",
     "test:engine": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='src/server/**' 'test/engine/*.test.ts'",
     "test:api": "next build && node --test --test-concurrency=1 'test/api/*.test.ts'",
+    "test:e2e": "next build && playwright test",
     "openapi": "node scripts/openapi.ts"
   },
   "dependencies": {
@@ -31,10 +32,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/ws": "^8.18.2",
+    "acorn": "^8.19.2",
     "typescript": "^7.1.2"
   }
 }

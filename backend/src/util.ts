@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { isIPv6 } from 'node:net';
 
 /** Error de negocio con respuesta HTTP asociada. */
@@ -15,6 +15,8 @@ export class ApiError extends Error {
 }
 
 export const sha256 = (s: string): Buffer => createHash('sha256').update(s).digest();
+/** Compara secretos sin revelar por tiempo cuánto coincide. */
+export const sameSecret = (a: string, b: string): boolean => timingSafeEqual(sha256(a), sha256(b));
 export const newToken = (bytes: number): string => randomBytes(bytes).toString('base64url');
 
 const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin 0/O ni 1/I
@@ -29,11 +31,12 @@ function ipv6Prefix(ip: string): string {
   return full.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(':');
 }
 
-export function hashIp(ip: string, secret: string): Buffer {
+/** Lo que identifica a un cliente para los límites: la IPv4 o el prefijo /64. */
+export function ipKey(ip: string): string {
   const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
-  const key = v4 ?? (isIPv6(ip) ? ipv6Prefix(ip) : ip);
-  return createHmac('sha256', secret).update(key).digest();
+  return v4 ?? (isIPv6(ip) ? ipv6Prefix(ip) : ip);
 }
+export const hashIp = (ip: string, secret: string): Buffer => createHmac('sha256', secret).update(ipKey(ip)).digest();
 
 export interface IceServer { urls: string[]; username?: string; credential?: string }
 
@@ -77,5 +80,28 @@ export class RateLimiter {
       return this.max >= 1;
     }
     return ++h.n <= this.max;
+  }
+}
+
+/** Balde de fichas en memoria: admite ráfagas de `burst` y después `perSecond` sostenido. */
+export class TokenBucket {
+  private buckets = new Map<string, { tokens: number; at: number }>();
+  private lastSweep = 0;
+  private readonly perSecond: number;
+  private readonly burst: number;
+  constructor(perSecond: number, burst: number) {
+    this.perSecond = perSecond;
+    this.burst = burst;
+  }
+  take(key: string, now = Date.now()): boolean {
+    const refillMs = (this.burst / this.perSecond) * 1000;
+    if (now - this.lastSweep > refillMs) {
+      this.lastSweep = now;
+      for (const [k, b] of this.buckets) if (now - b.at > refillMs) this.buckets.delete(k);
+    }
+    const b = this.buckets.get(key);
+    const tokens = b ? Math.min(this.burst, b.tokens + ((now - b.at) / 1000) * this.perSecond) : this.burst;
+    this.buckets.set(key, { tokens: tokens >= 1 ? tokens - 1 : tokens, at: now });
+    return tokens >= 1;
   }
 }

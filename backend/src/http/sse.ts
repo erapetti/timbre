@@ -1,9 +1,12 @@
 import type { StreamEvent } from '../engine.ts';
 import { isFinal } from '../machine.ts';
 import type { Runtime } from '../runtime.ts';
-import { log } from '../util.ts';
+import { ApiError, log } from '../util.ts';
 
 const PING_MS = 15_000;
+/** Streams abiertos por visita. Uno alcanza; el margen es para reconexiones que todavía no se cerraron. */
+const MAX_STREAMS = 5;
+const open = new Map<string, number>();
 
 /** Foto inicial para quien se conecta sin Last-Event-ID: los mensajes recibidos y el estado actual. */
 export async function visitorSnapshot(rt: Runtime, visitId: string, token: string): Promise<{ events: StreamEvent[]; lastSeq: number; final: boolean }> {
@@ -18,6 +21,9 @@ export async function visitorSnapshot(rt: Runtime, visitId: string, token: strin
  * base por orden de seq, así que no se pierden ni se desordenan.
  */
 export function visitorStream(rt: Runtime, visitId: string, token: string, lastEventId: number | null, signal: AbortSignal): Response {
+  const streams = open.get(visitId) ?? 0;
+  if (streams >= MAX_STREAMS) throw new ApiError(429, 'too_many_streams', 'Demasiadas conexiones abiertas para esta visita');
+  open.set(visitId, streams + 1);
   const enc = new TextEncoder();
   let close = () => {};
   const stream = new ReadableStream<Uint8Array>({
@@ -58,6 +64,8 @@ export function visitorStream(rt: Runtime, visitId: string, token: string, lastE
         if (closed) return;
         closed = true;
         clearInterval(ping);
+        const left = open.get(visitId)! - 1;
+        if (left) open.set(visitId, left); else open.delete(visitId);
         rt.engine.bus.off('visit', onVisit);
         signal.removeEventListener('abort', close);
         try { ctrl.close(); } catch { /* el cliente ya lo canceló */ }

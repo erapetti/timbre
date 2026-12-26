@@ -1,0 +1,34 @@
+:root{color-scheme:light dark;--bg:#f3f4f6;--ink:#17202b;--soft:#4d5a68;--line:#6b7888;--card:#fff;--act:#164a9c;--on:#fff;--plate:#123f86;--red:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--ink:#eef2f6;--soft:#adb9c6;--line:#8593a3;--card:#1a222c;--act:#8ab8ff;--on:#0b1420;--plate:#123f86;--red:#ff9d94}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:20px;overflow-wrap:anywhere}
+main{width:100%;max-width:440px;flex:1;display:grid;align-content:center;justify-items:center;text-align:center;grid-gap:18px;grid-template-columns:minmax(0,1fr)}
+h1,h2,p{margin:0}h1{font-size:1.5rem;line-height:1.25}h2{font-size:1.35rem;line-height:1.3}a{color:var(--act)}
+.soft{color:var(--soft)}footer{margin-top:24px}footer a{display:inline-block;padding:12px}
+.plate{background:var(--plate);color:#fff;border-radius:12px;padding:5px;width:100%}.plate>div{border:2px solid #fff;border-radius:8px;padding:14px 12px}
+form{margin:0}section{width:100%;display:grid;justify-items:center;grid-gap:14px;grid-template-columns:minmax(0,1fr)}
+button,.btn{font:inherit;color:var(--act);background:transparent;border:2px solid var(--act);border-radius:26px;min-height:52px;padding:10px 22px;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}.primary{background:var(--act);color:var(--on)}.wide{width:100%}
+svg{width:1.35em;height:1.35em;fill:currentColor;vertical-align:-.3em}
+.bell{width:200px;height:200px;border-radius:50%;padding:0;border:8px solid #fff;background:#f3b233;color:#1d1605;box-shadow:0 0 0 2px var(--line),0 10px 24px rgba(0,0,0,.25)}
+.bell:active{transform:scale(.96)}.bell svg,.ringing svg{width:92px;height:92px}
+.ringing{width:150px;height:150px;border-radius:50%;background:#f3b233;color:#1d1605;display:grid;place-items:center;animation:wave 1.6s infinite}.ringing svg{animation:shake .8s infinite}
+@keyframes wave{from{box-shadow:0 0 0 0 rgba(243,178,51,.6)}to{box-shadow:0 0 0 34px rgba(243,178,51,0)}}
+@keyframes shake{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 18px;font-size:1.1rem}
+.err{color:var(--red)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:10px;align-items:end;width:100%}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;resize:vertical}
+label{justify-self:start}.round{width:58px;height:58px;min-height:0;padding:0;border-radius:50%;flex:none}.stop{background:#b3261e;border-color:#b3261e;color:#fff}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:12px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left}
+.bar{display:block;height:8px;border-radius:4px;background:rgba(128,140,155,.35);overflow:hidden}.bar i{display:block;height:100%;background:var(--act);transform:scaleX(0);transform-origin:left}
+#call{position:fixed;top:0;right:0;bottom:0;left:0;background:#0c1118;color:#fff;display:block;z-index:1}
+#remote{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+#avatar{position:absolute;top:0;right:0;bottom:0;left:0;background:#0c1118;display:grid;place-items:center}#avatar svg{width:130px;height:130px;color:#8ab8ff}
+#info{position:absolute;top:0;left:0;right:0;padding:22px 20px;background:rgba(12,17,24,.72)}
+#local{position:absolute;right:14px;bottom:128px;width:30%;max-width:170px;border-radius:14px;border:2px solid #fff;background:#000}#local.front{transform:scaleX(-1)}
+#ctl{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 26px;display:flex;justify-content:center;background:rgba(12,17,24,.72)}
+#ctl button{margin:0 8px;width:64px;height:64px;border-color:#fff;color:#fff}#ctl button.off{background:#fff;color:#0c1118}#ctl .stop{border-color:#d93a31;background:#d93a31}
+#call button:focus-visible{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){.ringing,.ringing svg{animation:none}}

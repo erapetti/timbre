@@ -32,6 +32,17 @@
 
 `GET /api/v1/public/visits/{id}/events`. Sin `Last-Event-ID` empieza con los mensajes recibidos y el estado actual; con él, reenvía lo que falta. El servidor cierra al terminar la visita y responde 204 a las reconexiones. Si pasan 60 s sin stream, polling ni acciones, la visita se cancela.
 
+Admite hasta 5 streams abiertos por visita; el siguiente recibe 429.
+
+## Señalización WebRTC
+
+El visitante crea la conexión al recibir `call_accepted` y manda la primera oferta. La app no tiene que ofrecer antes de eso.
+
+- `offer` y `answer`: `data` es `{"type", "sdp"}`. `ice`: `data` es el `RTCIceCandidateInit` (`candidate`, `sdpMid`, `sdpMLineIndex`). Los candidatos se mandan a medida que aparecen.
+- Cualquiera de las dos puntas puede renegociar con otra `offer`: el visitante lo hace al pasar de voz a video, y la app, al prender su cámara. Si las dos ofrecen a la vez, cede el visitante; la app debe ignorar la oferta que recibe y esperar la respuesta a la suya.
+- Para que el visitante vuelva a ver el avatar cuando la casa apaga la cámara, la app tiene que quitar la pista y renegociar, no solo mandar negro.
+- Después de 1000 eventos en una visita, `signal` responde 429 (`bye` se acepta siempre).
+
 ## Miembros (WebSocket)
 
 `/ws/member` con `Authorization: Bearer <device_token>`. Al conectar llega el estado de cada visita activa. Se cierra con código 4401 si se revoca el dispositivo.

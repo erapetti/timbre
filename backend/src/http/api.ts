@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { Auth } from '../home.ts';
 import type { Runtime } from '../runtime.ts';
-import { ApiError, log } from '../util.ts';
+import { ApiError, ipKey, log } from '../util.ts';
 
 export function runtime(): Runtime {
   const rt = (globalThis as Record<symbol, unknown>)[Symbol.for('timbre.runtime')];
@@ -23,7 +23,15 @@ export const json = (body: unknown, status = 200): Response => Response.json(bod
 const context = async (req: Request, ctx: RouteContext): Promise<Call> => {
   const params = (await ctx.params) ?? {}; // Next no los pasa en rutas sin segmentos dinámicos
   if (params.id !== undefined && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(params.id)) throw new ApiError(404, 'not_found', 'No existe');
-  return { req, url: new URL(req.url), params, rt: runtime(), ip: req.headers.get('x-timbre-ip') ?? 'unknown' };
+  const url = new URL(req.url);
+  const rt = runtime();
+  const ip = req.headers.get('x-timbre-ip') ?? 'unknown';
+  if (/^\/(t|api\/v1\/public)\//.test(url.pathname)) {
+    const key = ipKey(ip);
+    const ring = req.method === 'POST' && (url.pathname.startsWith('/t/') || url.pathname.endsWith('/visits'));
+    if (!rt.limits.visitor.take(key) || (ring && !rt.limits.ring.take(key))) throw new ApiError(429, 'rate_limited', 'Esperá un momento antes de volver a tocar');
+  }
+  return { req, url, params, rt, ip };
 };
 
 /** Ruta JSON: traduce errores de negocio, `undefined` a 204 y objetos a 200. */

@@ -32,6 +32,21 @@ Cada suite crea y siembra su propia base, así que pueden correr a la vez y con 
 
 - `test:engine` (`timbre_test`): máquina de estados, timers, concurrencia y reglas, con reloj simulado.
 - `test:api` (`timbre_api_test`): compila y prueba el servidor real por HTTP, SSE y WebSocket.
+- `test:e2e` (`timbre_api_test`; no correrla a la vez que `test:api`): la página del visitante con Playwright, en el Google Chrome instalado, con pantalla de Android y cámara y micrófono simulados. Las llamadas son WebRTC real contra un miembro de prueba.
+
+## Probar en un Android
+
+El navegador solo da cámara y micrófono con HTTPS o en `localhost`. Sin certificado, alcanza con un cable USB, la depuración USB activada y el servidor de DEV corriendo:
+
+```bash
+adb reverse tcp:3000 tcp:3000
+```
+
+Después, abrir http://localhost:3000/t/casa-de-prueba-DEV-01x en el Chrome del teléfono. Para contestar como miembro mientras no exista la app, con el `visit_id` que aparece en el log:
+
+```bash
+curl -X POST localhost:3000/api/v1/member/visits/<visit_id>/actions -H 'authorization: Bearer dev-token-ana' -H 'content-type: application/json' -d '{"type":"going"}'
+```
 
 ## Estructura
 
@@ -42,6 +57,7 @@ Cada suite crea y siembra su propia base, así que pueden correr a la vez y con 
 | `src/engine.ts` | Transacciones, eventos y pushes |
 | `src/worker.ts` | Timers, visitantes que se fueron y retención |
 | `src/home.ts` | Hogar, miembros, dispositivos e historial |
+| `web/` | Página del visitante: `visit.js` (ES2017, sin compilar) y `visit.css`. `src/http/pages.ts` los incrusta en el HTML |
 | `app/` | Rutas HTTP |
 | `docs/openapi.json` | API REST. Se regenera con `npm run openapi` |
 | `docs/EVENTOS.md` | Eventos SSE, WebSocket y push |

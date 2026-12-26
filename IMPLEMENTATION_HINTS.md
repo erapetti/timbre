@@ -1,6 +1,6 @@
 # Notas de implementación
 
-Diferencias entre [SPECS.md](SPECS.md) v0.4 y el backend, y decisiones sobre puntos que la especificación deja abiertos. SPECS.md no se modifica: lo que cambie se anota acá.
+Diferencias entre [SPECS.md](SPECS.md) v0.4 y la implementación, y decisiones sobre puntos que la especificación deja abiertos. SPECS.md no se modifica: lo que cambie se anota acá.
 
 ## Divergencias
 
@@ -12,7 +12,8 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y el backend, y decisiones sobre pun
 | 5.1 `visitor_message` | `heard_by` es una lista en la fila | Tabla `visitor_message_heard`; la API devuelve la lista | Dos miembros que escuchan a la vez no se pisan. |
 | 5.1 `visit_event` | La bitácora es la única tabla de eventos | Se agregó `visit_outbox` para reenviar eventos (`Last-Event-ID`) | Contiene SDP, ICE y credenciales TURN: se borra 1 h después de terminar la visita y no pasa a la bitácora. |
 | 5.1 `visit_ack` | Seis valores de `reason` | Se agregó `in_call` y la columna `phase` | 7.3-j pide `will_ring=false` durante una llamada sin decir el motivo. La fase evita que un ack atrasado cuente en la siguiente. |
-| 6 | Página del visitante completa | Versión básica: timbrar, estados, mensajes de la casa, cancelar y dejar texto. Faltan llamadas, audio e inglés | Es el componente C1; el encargo era el backend. La API de llamadas y audio está completa. |
+| 6.2 | Bajo la visita en `GOING` no figura "Cancelar" | Se respetó: en ese estado solo hay llamadas y volver a timbrar | Quien se va puede cerrar la página; la visita se cancela a los 60 s. |
+| 9.4 | Los límites por IP los pone nginx | Los aplica también el backend: 10 pedidos/s con ráfaga de 40 y 2 timbrazos/min con ráfaga de 4 | Así la protección no depende de cómo quede configurado el proxy. |
 | 6.3 | Polling del estado | También devuelve `events` y acepta `?after=<seq>` | Sin SSE no habría forma de recibir `call_accepted`, señales ni mensajes. |
 | 9.3 | `owner: true` en `visit_state` | Para el visitante es un booleano; los miembros reciben además `owner_member` | 8.3 pide mostrar quién atendió. |
 | 9.4 | TTL de 60 s en los pushes | 60 s salvo "Timbre perdido" por mensaje del visitante, que usa 24 h | Con 60 s, un teléfono sin señal nunca se enteraría del mensaje. |
@@ -39,6 +40,11 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y el backend, y decisiones sobre pun
 - **IPv6:** los límites usan el prefijo /64.
 - **Rotación del device token:** el nuevo llega en la respuesta de `PUT /me/device` pasados 30 días. El anterior vale hasta que se usa el nuevo, para no desvincular un teléfono que perdió la respuesta.
 - **Duración del audio:** se calcula leyendo el archivo, no se confía en lo que diga el cliente.
+- **Pedidos de llamada:** hasta 12 acciones seguidas por visita y después una cada 5 s. Cada pedido les suena a todos con prioridad alta; sin límite, alternar pedir y colgar sería una forma de molestar.
+- **Recarga de la página en plena llamada:** el micrófono y la conexión se pierden, así que la llamada termina. Si todavía no habían atendido, se retira el pedido y la visita sigue.
+- **Pantalla del visitante:** se mantiene encendida mientras dura la visita (Wake Lock), para que el bloqueo automático no corte la conexión. No evita el bloqueo manual.
+- **Rutas:** `server.ts` responde 404 a todo lo que no sea del timbre. Next publica por su cuenta `/_next/*`, incluido el optimizador de imágenes, y no se usa.
+- **IP de la casa:** en una llamada sin relay, WebRTC le muestra al visitante la IP de quien atiende. Es consecuencia de `iceTransportPolicy: "all"` (9.5). Para ocultarla habría que forzar `relay`, a costa de pasar todo el tráfico por coturn.
 - **`/metrics`:** solo desde la propia máquina, o con `METRICS_TOKEN`.
 
 ## Para quien configure nginx
