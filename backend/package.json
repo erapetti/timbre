@@ -1,0 +1,40 @@
+{
+  "name": "timbre-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "bin": {
+    "timbre": "./bin/timbre.ts"
+  },
+  "scripts": {
+    "dev": "node server.ts",
+    "build": "next build",
+    "start": "NODE_ENV=production node server.ts",
+    "timbre": "node bin/timbre.ts",
+    "db:reset": "node bin/timbre.ts seed",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:engine && npm run test:api",
+    "test:engine": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='src/server/**' 'test/engine/*.test.ts'",
+    "test:api": "next build && node --test --test-concurrency=1 'test/api/*.test.ts'",
+    "openapi": "node scripts/openapi.ts"
+  },
+  "dependencies": {
+    "mysql2": "^3.27.0",
+    "next": "^16.5.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2"
+  }
+}
