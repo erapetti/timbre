@@ -16,7 +16,7 @@ Estado: pendiente
 
 Fecha: 2026-12-26
 
-El cliente FCM se probó contra un servidor simulado. Falta crear el proyecto Firebase, documentar cómo hacerlo (SPECS 4.2) y mandar un push a un teléfono.
+El cliente FCM se probó contra un servidor simulado. Falta crear el proyecto Firebase (pasos en `android/README.md`) y mandar un push a un teléfono.
 
 ----------
 
@@ -50,13 +50,30 @@ Hoy se cumple SPECS 7.2: 60 s sin señal del visitante cancelan la visita. La p�
 
 ----------
 
-**App Android**
+**Probar la app en teléfonos reales**
 
 Estado: pendiente
 
-Fecha: 2026-12-26
+Fecha: 2026-12-27
 
-Componente C2 completo. Contrato en `backend/docs/openapi.json` y `backend/docs/EVENTOS.md`.
+La app se probó en un emulador con Android 13, con los pushes simulados por adb. Falta, en al menos un Samsung, un Xiaomi y un Pixel:
+
+- Que suene con el teléfono bloqueado con PIN, en reposo durante horas y con la app cerrada, y cuánto demora.
+- Audio de la llamada: altavoz, auricular, Bluetooth, eco y una llamada telefónica en el medio.
+- Presencia por GPS y al cambiar de red WiFi.
+- Los pasos de batería de cada fabricante que muestra el asistente.
+- Escanear la invitación con la cámara e imprimir el QR.
+- Android 8 (la versión mínima) y Android 14 o posterior, que piden otros permisos.
+
+----------
+
+**Datos para compilar la versión final**
+
+Estado: pendiente
+
+Fecha: 2026-12-27
+
+Los tiene que dar el cliente: el proyecto Firebase, el dominio y la keystore. Pasos en `android/README.md`.
 
 ----------
 

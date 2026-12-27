@@ -42,7 +42,7 @@ El navegador solo da cámara y micrófono con HTTPS o en `localhost`. Sin certif
 adb reverse tcp:3000 tcp:3000
 ```
 
-Después, abrir http://localhost:3000/t/casa-de-prueba-DEV-01x en el Chrome del teléfono. Para contestar como miembro mientras no exista la app, con el `visit_id` que aparece en el log:
+Después, abrir http://localhost:3000/t/casa-de-prueba-DEV-01x en el Chrome del teléfono. Para contestar como miembro, usar la app (ver [android/README.md](../android/README.md)) o, con el `visit_id` que aparece en el log:
 
 ```bash
 curl -X POST localhost:3000/api/v1/member/visits/<visit_id>/actions -H 'authorization: Bearer dev-token-ana' -H 'content-type: application/json' -d '{"type":"going"}'

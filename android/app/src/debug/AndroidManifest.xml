@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- El backend de DEV es http://localhost:3000 (adb reverse). -->
+    <application android:usesCleartextTraffic="true" tools:ignore="UnusedAttribute">
+        <!-- Simula un push de FCM desde adb. El permiso DUMP lo tiene el shell, no las otras apps. -->
+        <receiver
+            android:name=".DebugPushReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="uy.timbre.PUSH" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

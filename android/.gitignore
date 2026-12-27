@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+timbre.properties
+*.jks
+*.keystore

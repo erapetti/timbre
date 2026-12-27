@@ -17,6 +17,9 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y la implementación, y decisiones s
 | 6.3 | Polling del estado | También devuelve `events` y acepta `?after=<seq>` | Sin SSE no habría forma de recibir `call_accepted`, señales ni mensajes. |
 | 9.3 | `owner: true` en `visit_state` | Para el visitante es un booleano; los miembros reciben además `owner_member` | 8.3 pide mostrar quién atendió. |
 | 9.4 | TTL de 60 s en los pushes | 60 s salvo "Timbre perdido" por mensaje del visitante, que usa 24 h | Con 60 s, un teléfono sin señal nunca se enteraría del mensaje. |
+| 8.3 (app) | Timbre con estilo de llamada (`CallStyle`) | `CallStyle` solo cuando piden una llamada; el timbre común usa una notificación con "Voy", "Mensaje" y "Que atienda otro" | `CallStyle` obliga a mostrar "Contestar" y "Rechazar", y en un timbre común no hay nada que contestar. |
+| 8.1 (app) | `EncryptedSharedPreferences` para el device token | AES-256-GCM con una clave del Android Keystore | Google dejó de mantener esa biblioteca. La protección es la misma. |
+| 8.5 (app) | `ConnectionService` de tipo *self-managed* | `androidx.core:core-telecom`, que lo implementa. Si Telecom falla, la app maneja el audio por su cuenta | Es la forma recomendada hoy y cubre las diferencias entre versiones de Android. |
 
 ## Agregados a la API
 
@@ -46,6 +49,21 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y la implementación, y decisiones s
 - **Rutas:** `server.ts` responde 404 a todo lo que no sea del timbre. Next publica por su cuenta `/_next/*`, incluido el optimizador de imágenes, y no se usa.
 - **IP de la casa:** en una llamada sin relay, WebRTC le muestra al visitante la IP de quien atiende. Es consecuencia de `iceTransportPolicy: "all"` (9.5). Para ocultarla habría que forzar `relay`, a costa de pasar todo el tráfico por coturn.
 - **`/metrics`:** solo desde la propia máquina, o con `METRICS_TOKEN`.
+
+## App Android
+
+- **Firebase:** los datos del proyecto se pasan al compilar (`android/README.md`), sin `google-services.json` ni su plugin. Sin ellos la app compila igual.
+- **Token de FCM:** se usa `getToken`, que Firebase marcó como obsoleto en favor de los identificadores de instalación (FID). Los dos siguen funcionando. Para pasar a FID hay que cambiar también el campo que manda el backend.
+- **Versiones:** `targetSdk` 35, como pide SPECS. Se compila con el SDK 37.2 porque lo exigen las bibliotecas.
+- **WiFi de la casa:** si la red registrada tiene BSSID, tienen que coincidir el nombre y el BSSID. Con varios puntos de acceso hay que registrar cada uno, o cargarla sin BSSID.
+- **Presencia desconocida** (sin permiso o sin ubicación): cuenta como "fuera". En la fase 1 aparece un aviso sin sonido, y suena en la fase 2.
+- **Teléfono en silencio:** se informa como `system_dnd`, porque tampoco va a sonar. Si el miembro autorizó a la app a sonar en No molestar, suena con el volumen de alarma.
+- **"Que atienda otro":** quien ya pasó no vuelve a sonar en la fase 2.
+- **No molestar "hasta que lo apague":** se guarda como una fecha lejana (2099), porque la API pide un vencimiento.
+- **Un solo servicio en primer plano** (`VisitService`) para el timbre y la llamada. Si Android no deja iniciarlo, queda la notificación.
+- **Visitas a medio cerrar:** mientras una visita sigue abierta, la app consulta su estado cada 45 s. Así deja de sonar aunque se pierdan el push y el evento del final.
+- **Espera antes de sonar:** hasta 1,5 s por la respuesta al ack, para que un push atrasado no suene por una visita ya resuelta. Sin conexión, suena igual.
+- **Mapas:** OpenStreetMap con osmdroid, que no necesita clave. Las imágenes del mapa se piden a los servidores públicos de OSM solo al ubicar la casa.
 
 ## Para quien configure nginx
 
