@@ -706,3 +706,22 @@ Tipos: `visit_state`, `message`, `call_accepted` (incluye `ice_servers`), `signa
 | S4 | Pasar de voz a video durante la llamada queda en P2. | 7.3-g |
 | S5 | La presencia `unknown` se trata como `away`. | 8.2 |
 | S6 | El QR impreso incluye una URL corta de respaldo. | 10.3 |
+
+---
+
+## 16. Reglas de trabajo para los agentes
+
+Se aplican a todo agente que modifique este repositorio, para que varios puedan trabajar a la vez sin interferirse.
+
+1. **Ambiente propio.** Cada agente trabaja en:
+   - **su propio scratchpad**, con un clon del repositorio. No modifica el checkout del usuario ni el de otro agente;
+   - **su propia rama**, creada desde `main` actualizado. No hace commits directamente en `main` ni en ramas ajenas;
+   - **su propia base de datos de pruebas**, indicada con `DB_NAME`. El nombre identifica a la rama y termina en `_test` (por ejemplo, `timbre_<rama>_test`, solo con letras, números y `_`). No usa `timbre_dev`, `timbre_test`, `timbre_api_test` ni la base de otro agente.
+2. **Commit y push con confirmación.** Antes de cada commit y de cada push a su rama, el agente pide confirmación al usuario y espera la respuesta.
+3. **Cierre, solo cuando el usuario lo indica.** El agente, en este orden:
+   1. lleva su rama a `main` y verifica que los cambios estén en `origin/main`;
+   2. borra su rama, local y remota;
+   3. borra su base de datos de pruebas y su scratchpad.
+
+   Si algún paso falla, o quedan cambios sin commit, se detiene y avisa antes de borrar nada más.
+4. **Continuación después del cierre.** Si el usuario pide seguir, el agente recrea su ambiente antes de tocar nada: scratchpad, clon del repositorio, su rama desde `main` actualizado y su base de datos de pruebas.
