@@ -64,7 +64,6 @@ data class Household(
     @SerialName("quick_messages") val quickMessages: List<QuickMessage> = emptyList(),
     val wifi: List<Wifi> = emptyList(),
     @SerialName("qr_url") val qrUrl: String? = null,
-    @SerialName("qr_short_url") val qrShortUrl: String? = null,
 )
 
 @Serializable

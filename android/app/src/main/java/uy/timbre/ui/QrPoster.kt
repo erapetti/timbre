@@ -55,21 +55,21 @@ object QrPoster {
     private fun draw(c: Canvas, w: Float, h: Float, home: Household) {
         val unit = w / 298f
         val margin = 24 * unit
-        fun text(value: String, size: Float, top: Float, bold: Boolean = false, maxLines: Int = 3): Float {
+        fun text(value: String, size: Float, top: Float): Float {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.BLACK
                 textSize = size * unit
-                typeface = Typeface.create(Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             }
             val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, (w - 2 * margin).toInt())
-                .setAlignment(Layout.Alignment.ALIGN_CENTER).setMaxLines(maxLines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
             c.save()
             c.translate(margin, top)
             layout.draw(c)
             c.restore()
             return top + layout.height
         }
-        var y = text("Escaneá para tocar el timbre", 21f, margin, bold = true) + 14 * unit
+        val y = text("Timbre", 21f, margin) + 14 * unit
         val m = matrix(home.qrUrl!!)
         val size = 210 * unit
         val cell = size / m.width
@@ -78,9 +78,7 @@ object QrPoster {
         for (row in 0 until m.height) for (col in 0 until m.width) {
             if (m[col, row]) c.drawRect(left + col * cell, y + row * cell, left + (col + 1) * cell + 0.05f, y + (row + 1) * cell + 0.05f, black)
         }
-        y += size + 14 * unit
-        y = text(home.address, 14f, y, bold = true, maxLines = 2) + 6 * unit
-        home.qrShortUrl?.let { text(it.removePrefix("https://").removePrefix("http://"), 10f, y, maxLines = 1) }
+        text(home.address, 14f, y + size + 14 * unit)
     }
 
     fun share(context: Context, h: Household, small: Boolean) {

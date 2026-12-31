@@ -20,6 +20,7 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y la implementación, y decisiones s
 | 8.3 (app) | Timbre con estilo de llamada (`CallStyle`) | `CallStyle` solo cuando piden una llamada; el timbre común usa una notificación con "Voy", "Mensaje" y "Que atienda otro" | `CallStyle` obliga a mostrar "Contestar" y "Rechazar", y en un timbre común no hay nada que contestar. |
 | 8.1 (app) | `EncryptedSharedPreferences` para el device token | AES-256-GCM con una clave del Android Keystore | Google dejó de mantener esa biblioteca. La protección es la misma. |
 | 8.5 (app) | `ConnectionService` de tipo *self-managed* | `androidx.core:core-telecom`, que lo implementa. Si Telecom falla, la app maneja el audio por su cuenta | Es la forma recomendada hoy y cubre las diferencias entre versiones de Android. |
+| 8.8 (app) | El cartel lleva la leyenda "Escaneá para tocar el timbre", la dirección y una URL corta | Lleva solo "Timbre", el QR y la dirección | Pedido del cliente. El backend sigue devolviendo `qr_short_url`, pero la app no la usa. |
 
 ## Agregados a la API
 
