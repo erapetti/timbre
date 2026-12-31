@@ -1,9 +1,11 @@
 package uy.timbre.ui
 
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -371,6 +373,7 @@ fun ProfileTab(session: Session, go: (Screen) -> Unit, bar: @Composable () -> Un
         }
 
         Section("Sonido")
+        RingVolumeKeys()
         ToneLine("Timbre", Tone.BELL)
         ToneLine("Llamada", Tone.CALL)
         var volume by remember { mutableIntStateOf(app.store.volume) }
@@ -384,6 +387,17 @@ fun ProfileTab(session: Session, go: (Screen) -> Unit, bar: @Composable () -> Un
         Section("Este teléfono")
         Line("Diagnóstico", "Permisos, conexión y prueba del timbre", onClick = { go(Screen.DIAGNOSTICS) }) { Symbol(R.drawable.ic_next, null) }
         Line("${Build.MANUFACTURER.replaceFirstChar(Char::uppercase)} ${Build.MODEL}", "Android ${Build.VERSION.RELEASE} · Timbre ${BuildConfig.VERSION_NAME}")
+    }
+}
+
+/** Mientras se prueban los tonos, las teclas de volumen cambian el del timbre. Si no, cambian el multimedia. */
+@Composable
+private fun RingVolumeKeys() {
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity) {
+        val previous = activity.volumeControlStream
+        activity.volumeControlStream = AudioManager.STREAM_RING
+        onDispose { activity.volumeControlStream = previous }
     }
 }
 
