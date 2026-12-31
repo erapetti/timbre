@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -135,6 +136,7 @@ fun Symbol(@DrawableRes id: Int, label: String?, modifier: Modifier = Modifier, 
 @Composable
 fun Page(title: String, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottom: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
+        Modifier.imePadding(), // si no, el teclado tapa los avisos y los botones de abajo
         topBar = {
             TopAppBar(
                 title = { Text(title, Modifier.semantics { heading() }) },

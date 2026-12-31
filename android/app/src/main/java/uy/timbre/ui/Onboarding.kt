@@ -26,7 +26,9 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.serialization.json.put
 import uy.timbre.app
+import uy.timbre.data.ApiException
 import uy.timbre.data.AppRelease
+import uy.timbre.data.userMessage
 import uy.timbre.launchUpdate
 import uy.timbre.data.Session
 import uy.timbre.update.UpdateState
@@ -46,6 +48,7 @@ fun LinkScreen() {
     var code by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var naming by rememberSaveable { mutableStateOf(false) }
+    var problem by rememberSaveable { mutableStateOf<String?>(null) }
 
     Page(if (naming) "¿Cómo te llamás?" else "Vincular este teléfono", onBack = if (naming) ({ naming = false }) else null) {
         if (!naming) {
@@ -58,14 +61,16 @@ fun LinkScreen() {
                         if (found == null) run { messages.showSnackbar("Ese QR no es una invitación del timbre") }
                         else {
                             code = found
+                            problem = null
                             naming = true
                         }
                     }
                     .addOnFailureListener { run { messages.showSnackbar("No se pudo abrir el escáner. Escribí el código.") } }
             }
             OutlinedTextField(
-                code, { code = it.uppercase().take(12) }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                code, { code = it.uppercase().take(12); problem = null }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 label = { Text("O escribí el código de 8 caracteres") }, singleLine = true,
+                isError = problem != null, supportingText = problem?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
             )
             WideButton("Continuar", enabled = inviteCode(code) != null) { naming = true }
@@ -74,8 +79,15 @@ fun LinkScreen() {
             OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), label = { Text("Tu nombre") }, singleLine = true)
             WideButton(if (run.busy) "Vinculando…" else "Vincular", enabled = name.isNotBlank() && !run.busy) {
                 run {
-                    app.store.link(app.api.accept(inviteCode(code)!!, name.trim(), app.device()))
-                    app.linked()
+                    try {
+                        app.store.link(app.api.accept(inviteCode(code)!!, name.trim(), app.device()))
+                        app.linked()
+                    } catch (e: ApiException) {
+                        if (e.code != "invalid_invite") throw e
+                        // El problema es el código, no el nombre: se vuelve a ese paso para corregirlo.
+                        problem = e.userMessage()
+                        naming = false
+                    }
                 }
             }
         }
