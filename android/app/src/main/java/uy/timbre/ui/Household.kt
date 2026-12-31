@@ -24,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -205,7 +204,7 @@ fun LocationScreen(h: Household, back: (() -> Unit)?, onSaved: () -> Unit = { ba
             lng = b
         }
         Text("© colaboradores de OpenStreetMap", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.labelSmall)
-        Line("Radio: $radius m") { Slider(radius.toFloat(), { radius = (it / 10).toInt() * 10 }, Modifier.size(width = 200.dp, height = 48.dp), valueRange = 20f..500f) }
+        Line("Radio: $radius m") { ValueSlider(radius.toFloat(), { radius = (it / 10).toInt() * 10 }, Modifier.size(width = 200.dp, height = 48.dp), range = 20f..500f) }
         Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(locate, enabled = !run.busy) { Text("Usar mi ubicación") }
         }

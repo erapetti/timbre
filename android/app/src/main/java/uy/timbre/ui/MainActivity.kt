@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import uy.timbre.R
 import uy.timbre.app
+import uy.timbre.attempt
 import uy.timbre.data.Session
 
 class MainActivity : ComponentActivity() {
@@ -49,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        app.scope.launch { if (app.store.session.value != null) runCatching { app.updater.check() } }
+        app.scope.launch { if (app.store.session.value != null) attempt { app.updater.check() } }
     }
 
     companion object {
@@ -106,7 +107,7 @@ private fun Main(session: Session, requested: MutableStateFlow<String?>) {
         }
     }
     LifecycleResumeEffect(Unit) {
-        val job = app.scope.launch { runCatching { unheard = app.api.history().unheard } }
+        val job = app.scope.launch { attempt { unheard = app.api.history().unheard } }
         onPauseOrDispose { job.cancel() }
     }
     BackHandler(stack.isNotEmpty() || tab != MainActivity.HOME) { if (stack.isNotEmpty()) back() else tab = MainActivity.HOME }

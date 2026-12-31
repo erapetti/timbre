@@ -38,6 +38,14 @@ import uy.timbre.update.Updater
 
 val Context.app: App get() = applicationContext as App
 
+/** Para lo que puede fallar sin consecuencias: si falla, se sigue como si nada. */
+inline fun attempt(block: () -> Unit) {
+    try {
+        block()
+    } catch (_: Throwable) {
+    }
+}
+
 /** Arma las piezas de la app. Son pocas y viven tanto como el proceso: no hace falta un framework. */
 class App : Application(), DefaultLifecycleObserver {
     /** Todo el estado se toca desde el hilo principal. */
@@ -100,7 +108,7 @@ class App : Application(), DefaultLifecycleObserver {
         visible = true
         if (store.session.value == null) return
         realtime.hold(VISIBLE)
-        scope.launch { runCatching { sync() } }
+        scope.launch { attempt { sync() } }
     }
 
     override fun onStop(owner: LifecycleOwner) {

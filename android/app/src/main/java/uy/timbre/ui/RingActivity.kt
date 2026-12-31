@@ -85,6 +85,7 @@ import org.webrtc.SurfaceViewRenderer
 import org.webrtc.VideoTrack
 import uy.timbre.R
 import uy.timbre.app
+import uy.timbre.attempt
 import uy.timbre.call.CallSession
 import uy.timbre.call.Link
 import uy.timbre.ring.Live
@@ -437,9 +438,9 @@ private fun Video(track: VideoTrack, egl: EglBase, modifier: Modifier, fit: Bool
         }
     }
     DisposableEffect(Unit) {
-        runCatching { track.addSink(view) }
+        attempt { track.addSink(view) }
         onDispose {
-            runCatching { track.removeSink(view) } // la llamada pudo haber liberado la pista
+            attempt { track.removeSink(view) } // la llamada pudo haber liberado la pista
             view.release()
         }
     }

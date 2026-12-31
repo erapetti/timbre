@@ -14,6 +14,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import uy.timbre.R
 import uy.timbre.app
+import uy.timbre.attempt
 
 /** Mantiene vivo el proceso mientras suena el timbre o hay una llamada. */
 class VisitService : Service() {
@@ -53,7 +54,7 @@ class VisitService : Service() {
         } catch (e: RuntimeException) {
             // Sin permiso para usar el micrófono en este momento (la app no está a la vista): queda solo como llamada.
             Log.w("Timbre", "El servicio no pudo usar todos los tipos", e)
-            runCatching { ServiceCompat.startForeground(this, Notices.idOf(c.visitId), c.notification, type and ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL) }
+            attempt { ServiceCompat.startForeground(this, Notices.idOf(c.visitId), c.notification, type and ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL) }
         }
     }
 

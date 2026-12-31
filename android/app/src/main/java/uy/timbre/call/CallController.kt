@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import uy.timbre.attempt
 import uy.timbre.data.Api
 import uy.timbre.data.IceServer
 import uy.timbre.data.MemberVisit
@@ -71,7 +72,7 @@ class CallController(
     private fun end(reason: String) {
         val id = activeVisit ?: return
         if (realtime().connected.value) signalOut(id, "bye", buildJsonObject { put("reason", reason) })
-        else scope.launch { runCatching { api.action(id, "done") } } // sin WebSocket, "done" también cuelga
+        else scope.launch { attempt { api.action(id, "done") } } // sin WebSocket, "done" también cuelga
         close(id)
     }
 

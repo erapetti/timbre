@@ -35,6 +35,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import uy.timbre.app
+import uy.timbre.attempt
 import uy.timbre.data.Household
 import uy.timbre.data.Store
 
@@ -162,7 +163,7 @@ class Sensors(private val context: Context, private val store: Store) {
         }
         val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0 // Play Services completa el intent
         val target = PendingIntent.getBroadcast(context, 0, Intent(context, MovementReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or mutable)
-        runCatching { ActivityRecognition.getClient(context).requestActivityTransitionUpdates(ActivityTransitionRequest(transitions), target) }
+        attempt { ActivityRecognition.getClient(context).requestActivityTransitionUpdates(ActivityTransitionRequest(transitions), target) }
     }
 
     private companion object {

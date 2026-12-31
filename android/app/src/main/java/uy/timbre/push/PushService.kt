@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import uy.timbre.App
 import uy.timbre.app
+import uy.timbre.attempt
 
 /** Pushes de FCM, solo con datos (backend/docs/EVENTOS.md). */
 class PushService : FirebaseMessagingService() {
@@ -22,7 +23,7 @@ class PushService : FirebaseMessagingService() {
 
     @Deprecated("Ver App.pushToken")
     override fun onNewToken(token: String) {
-        app.scope.launch { runCatching { app.sync() } }
+        app.scope.launch { attempt { app.sync() } }
     }
 
     private companion object {
@@ -42,7 +43,7 @@ suspend fun App.handlePush(data: Map<String, String>) {
         else -> {
             visits.onPush(data)
             // Las redes WiFi o la ubicación de la casa pueden haber cambiado: quedan al día para el próximo timbre.
-            if (kind == "ring") runCatching { store.save(household = api.household()) }
+            if (kind == "ring") attempt { store.save(household = api.household()) }
         }
     }
 }

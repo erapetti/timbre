@@ -24,7 +24,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import kotlinx.serialization.json.put
 import uy.timbre.BuildConfig
 import uy.timbre.R
 import uy.timbre.app
+import uy.timbre.attempt
 import uy.timbre.data.HistoryVisit
 import uy.timbre.data.Session
 import uy.timbre.data.VisitorMessage
@@ -83,7 +83,7 @@ fun HomeTab(session: Session, bar: @Composable () -> Unit) {
     val active = live.values.firstOrNull { !it.visit.isFinal }
     // Se evalúa al abrir la pantalla y no se envía a ningún lado.
     LaunchedEffect(resumes, session.household) { place = app.sensors.place(session.household) }
-    LaunchedEffect(resumes, active == null) { runCatching { last = app.api.history().visits.firstOrNull { it.result != "active" } } }
+    LaunchedEffect(resumes, active == null) { attempt { last = app.api.history().visits.firstOrNull { it.result != "active" } } }
 
     Page(session.household.displayName ?: "Timbre", bottom = bar) {
         if (active != null) Card(
@@ -257,9 +257,9 @@ private fun Message(m: VisitorMessage, admin: Boolean, player: AudioPlayer, onHe
                         }) {
                             if (playing && player.playing) Symbol(R.drawable.ic_pause, "Pausar") else Symbol(R.drawable.ic_play, "Escuchar el mensaje")
                         }
-                        Slider(
+                        ValueSlider(
                             if (playing) player.position else 0f, { if (playing) player.seek(it) }, Modifier.weight(1f).padding(horizontal = 8.dp),
-                            enabled = playing, valueRange = 0f..maxOf(0.1f, audio.durationS.toFloat()),
+                            enabled = playing, range = 0f..maxOf(0.1f, audio.durationS.toFloat()),
                         )
                         Text(clock(if (playing) player.position.toLong() else Math.round(audio.durationS)))
                     }
@@ -375,7 +375,7 @@ fun ProfileTab(session: Session, go: (Screen) -> Unit, bar: @Composable () -> Un
         ToneLine("Llamada", Tone.CALL)
         var volume by remember { mutableIntStateOf(app.store.volume) }
         Line("Volumen", "Sobre el volumen de timbre del teléfono: $volume %") {
-            Slider(volume / 100f, { volume = (it * 100).toInt() }, Modifier.widthIn(max = 160.dp), valueRange = 0.1f..1f, onValueChangeFinished = {
+            ValueSlider(volume / 100f, { volume = (it * 100).toInt() }, Modifier.widthIn(max = 160.dp), range = 0.1f..1f, onFinished = {
                 app.store.volume = volume
                 app.ringer.once(Tone.BELL)
             })

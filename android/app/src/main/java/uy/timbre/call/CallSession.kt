@@ -40,6 +40,7 @@ import org.webrtc.SessionDescription
 import org.webrtc.SurfaceTextureHelper
 import org.webrtc.VideoSource
 import org.webrtc.VideoTrack
+import uy.timbre.attempt
 import uy.timbre.data.IceServer
 import uy.timbre.data.text
 
@@ -294,7 +295,7 @@ class CallSession(
         current.update { it.copy(camera = false, localVideo = null) }
         if (renegotiate) c.sender?.let { pc?.removeTrack(it) }
         delay(100) // la pantalla suelta la pista antes de liberarla
-        runCatching { c.capturer.stopCapture() }
+        attempt { c.capturer.stopCapture() }
         c.capturer.dispose()
         c.track.dispose()
         c.source.dispose()

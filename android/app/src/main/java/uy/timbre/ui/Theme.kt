@@ -23,6 +23,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -168,6 +170,17 @@ fun Line(title: String, detail: String? = null, onClick: (() -> Unit)? = null, t
         if (!detail.isNullOrEmpty()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     trailing?.invoke()
+}
+
+/** Deslizador que muestra siempre [value]: quien lo usa guarda el valor nuevo en [onChange]. */
+@Composable
+fun ValueSlider(
+    value: Float, onChange: (Float) -> Unit, modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float>, enabled: Boolean = true, onFinished: (() -> Unit)? = null,
+) {
+    val state = remember(range) { SliderState(value, trackRange = range) }
+    state.value = value
+    Slider(state, onChange, modifier, enabled, onValueChangeFinished = onFinished)
 }
 
 @Composable
