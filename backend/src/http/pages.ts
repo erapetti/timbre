@@ -46,7 +46,7 @@ export function visitorPage(h: Household): Response {
   // Sin JavaScript solo se ve el formulario; el resto lo muestra web/visit.js según el estado (SPECS 6.2).
   const body = `${heading(h)}
 <div class="ringing" id="anim" hidden>${BELL}</div>
-<h2 id="title" role="status" aria-live="polite" tabindex="-1">Tocá para avisar que llegaste</h2>
+<h2 id="title" role="status" aria-live="polite" tabindex="-1"></h2>
 <p id="tick" class="soft" hidden></p><p id="sub" hidden></p>
 <div id="bubble" aria-live="polite" hidden><p class="soft" data-t="house">La casa dice:</p><p class="bubble" id="said"></p></div>
 <p id="note" class="err" role="status" hidden></p>

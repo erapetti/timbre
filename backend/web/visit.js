@@ -2,8 +2,8 @@
 // sin `?.`, `??`, spread de objetos ni `catch` sin parámetro (Samsung Internet 12, Safari 14).
 function visitorPage(cfg) {
   'use strict';
-  const ES = {
-    home: 'Tocá para avisar que llegaste', bell: 'Tocar el timbre', ringing: 'Avisando en la casa…', privacy: 'Privacidad',
+  const T = {
+    bell: 'Tocar el timbre', ringing: 'Avisando en la casa…', privacy: 'Privacidad',
     going: 'Alguien de la casa va para la puerta', since: 'Avisó hace {t}',
     going_no_call: 'Alguien de la casa va para la puerta y no puede atender la llamada ahora', arriving: 'Alguien de la casa está llegando',
     contacting_owner: 'Alguien de la casa va para la puerta. Intentando comunicarte…', call_retrying: 'No se pudo conectar, reintentando…',
@@ -24,37 +24,12 @@ function visitorPage(cfg) {
     invalid_qr: 'Este código QR ya no es válido', too_many_messages: 'Ya dejaste 3 mensajes en esta visita', audio_too_long: 'El audio es demasiado largo',
     house: 'La casa dice:',
   };
-  const EN = {
-    home: 'Tap to let them know you are here', bell: 'Ring the doorbell', ringing: 'Letting the house know…', privacy: 'Privacy',
-    going: 'Someone is coming to the door', since: 'Answered {t} ago',
-    going_no_call: 'Someone is coming to the door and can’t take the call right now', arriving: 'Someone is almost at the door',
-    contacting_owner: 'Someone is coming to the door. Trying to reach them…', call_retrying: 'Couldn’t connect, trying again…',
-    call_failed: 'The call couldn’t be connected', voice: 'Voice call', video: 'Video call', cancel: 'Cancel', again: 'Ring again', againIn: 'Ring again ({t})',
-    reminded: 'We let them know again', permAudio: 'Your browser will ask for microphone access so you can talk to the house',
-    permVideo: 'Your browser will ask for microphone and camera access so you can talk to the house',
-    deniedAudio: 'We couldn’t access the microphone', deniedVideo: 'We couldn’t access the microphone or camera',
-    deniedHelp: 'You can keep waiting or allow it in your browser settings.', retry: 'Try again', skip: 'Continue without a call',
-    calling: 'Calling the house…', connecting: 'Connecting…', incall: 'Talking to the house', reconnecting: 'Connection lost. Reconnecting…',
-    mute: 'Mute microphone', camera: 'Camera', flip: 'Switch camera', hangup: 'Hang up', cameraFailed: 'We couldn’t use the camera',
-    ended: 'Thank you. The visit has ended.', cancelled: 'You cancelled the visit.', lasted: 'The call lasted {t}.', back: 'Back to the start in {t}',
-    lost: 'The call was cut off.', expired: 'We couldn’t reach anyone in the house', declined: 'They can’t come to the door right now', leave: 'You can leave a message:',
-    placeholder: 'Hi, I’m at the door…', record: 'Record an audio message', stop: 'Stop recording', send: 'Send message', discard: 'Discard recording',
-    play: 'Listen to the recording', pause: 'Pause', recording: 'Recording', sending: 'Sending…', noMic: 'We couldn’t access the microphone, but you can write a message',
-    sent: 'Your message was sent to the house', another: 'Send another', start: 'Back to the start', sendFailed: 'It couldn’t be sent. Try again.',
-    offline: 'No connection. Trying again…', netError: 'We couldn’t connect. Check your connection and try again.', failed: 'Something went wrong. Try again.',
-    rate_limited: 'Wait a moment before ringing again', blocked: 'Too many attempts. Try again later', paused: 'The doorbell is temporarily off',
-    invalid_qr: 'This QR code is no longer valid', too_many_messages: 'You already left 3 messages on this visit', audio_too_long: 'The recording is too long',
-    house: 'The house says:',
-  };
-  const english = !/^es/i.test(navigator.language || 'es');
-  const T = english ? EN : ES;
   const $ = (id) => document.getElementById(id);
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   const label = (el, text) => { if (el.getAttribute('aria-label') !== text) { el.setAttribute('aria-label', text); el.title = text; } };
   const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  document.documentElement.lang = english ? 'en' : 'es';
   document.querySelectorAll('[data-t]').forEach((el) => put(el, T[el.dataset.t]));
   document.querySelectorAll('[data-l]').forEach((el) => label(el, T[el.dataset.l]));
   $('text').placeholder = T.placeholder;
@@ -106,6 +81,7 @@ function visitorPage(cfg) {
     return isCall(st.state) ? 'incall' : 'ringing';
   };
   const title = (view) => {
+    if (view === 'home') return ''; // alcanza con la dirección y el botón
     if (view === 'error') return error;
     if (view === 'perm') return wanted === 'video' ? T.permVideo : T.permAudio;
     if (view === 'denied') return wanted === 'video' ? T.deniedVideo : T.deniedAudio;
@@ -141,7 +117,7 @@ function visitorPage(cfg) {
     renderComposer();
     tick();
     // Si desapareció el botón que tenía el foco, un lector de pantalla quedaría al principio de la página.
-    if (shown && shown !== view && !document.activeElement.offsetParent) $('title').focus({ preventScroll: true });
+    if (shown && shown !== view && !document.activeElement.offsetParent) $(view === 'home' ? 'bell' : 'title').focus({ preventScroll: true });
     shown = view;
   }
   /** Textos que cambian cada segundo. Quedan fuera de las regiones aria-live. */

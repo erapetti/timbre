@@ -47,6 +47,7 @@ test.describe('página', () => {
     const box = (await button(page, 'Tocar el timbre').boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(160);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Av. Italia 1234, apto 5');
+    await expect(title(page)).toHaveText('');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await button(page, 'Tocar el timbre').click();
     await expect(title(page)).toHaveText('Avisando en la casa…');
@@ -54,13 +55,13 @@ test.describe('página', () => {
     expect(requests.every((r) => r.startsWith(s.base) || r.startsWith('data:'))).toBe(true);
   });
 
-  test('si el navegador no está en español, va en inglés', async ({ browser }) => {
+  test('va en español aunque el navegador esté en otro idioma', async ({ browser }) => {
     const page = await browser.newPage({ locale: 'en-US', extraHTTPHeaders: { 'x-real-ip': '10.21.0.1' } });
     await open(page);
-    await button(page, 'Ring the doorbell').click();
-    await expect(title(page)).toHaveText('Letting the house know…');
-    expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    // Ningún texto quedó sin traducir ni vacío.
+    await button(page, 'Tocar el timbre').click();
+    await expect(title(page)).toHaveText('Avisando en la casa…');
+    expect(await page.locator('html').getAttribute('lang')).toBe('es');
+    // Ningún texto quedó vacío.
     expect(await page.$$eval('[data-t]', (l) => l.filter((e) => !e.textContent || e.textContent === 'undefined').length)).toBe(0);
     await page.close();
   });

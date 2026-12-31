@@ -13,6 +13,7 @@ Diferencias entre [SPECS.md](SPECS.md) v0.4 y la implementación, y decisiones s
 | 5.1 `visit_event` | La bitácora es la única tabla de eventos | Se agregó `visit_outbox` para reenviar eventos (`Last-Event-ID`) | Contiene SDP, ICE y credenciales TURN: se borra 1 h después de terminar la visita y no pasa a la bitácora. |
 | 5.1 `visit_ack` | Seis valores de `reason` | Se agregó `in_call` y la columna `phase` | 7.3-j pide `will_ring=false` durante una llamada sin decir el motivo. La fase evita que un ack atrasado cuente en la siguiente. |
 | 6.2 | Bajo la visita en `GOING` no figura "Cancelar" | Se respetó: en ese estado solo hay llamadas y volver a timbrar | Quien se va puede cerrar la página; la visita se cancela a los 60 s. |
+| 6.2 | En la página del visitante, V0 no fija una leyenda y los textos van en inglés si el navegador no está en español (S3) | V0 muestra solo la dirección y el botón, y la página va siempre en español | Pedido del cliente. |
 | 9.4 | Los límites por IP los pone nginx | Los aplica también el backend: 10 pedidos/s con ráfaga de 40 y 2 timbrazos/min con ráfaga de 4 | Así la protección no depende de cómo quede configurado el proxy. |
 | 6.3 | Polling del estado | También devuelve `events` y acepta `?after=<seq>` | Sin SSE no habría forma de recibir `call_accepted`, señales ni mensajes. |
 | 9.3 | `owner: true` en `visit_state` | Para el visitante es un booleano; los miembros reciben además `owner_member` | 8.3 pide mostrar quién atendió. |
