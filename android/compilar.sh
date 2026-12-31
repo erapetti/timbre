@@ -17,6 +17,7 @@ cd /home/erapetti/claude/timbre/android
 VERSIONID=$( awk -F= '$1=="versionCode" {print $2}' timbre.properties )
 SEMVER=$( awk -F= '$1=="versionName" {print $2}' timbre.properties )
 
+
 export ANDROID_HOME=/home/erapetti/Android/Sdk
 
 # debug
@@ -55,11 +56,10 @@ sed -i 's/^versionCode=.*/versionCode='$NEWVERSIONID'/; s/^versionName=.*/versio
 
 ./gradlew assembleRelease
 
-cp app/build/outputs/apk/release/app-release.apk /home/timbre/app/
 
 HASH=$( sha256sum app/build/outputs/apk/release/app-release.apk | cut '-d ' -f1 )
 
-cat > /home/timbre/app/latest.json << EOT1
+cat > app/build/outputs/apk/release/latest.json << EOT1
 {
   "version_code": $NEWVERSIONID,
   "version_name": "$NEWSEMVER",
@@ -69,5 +69,8 @@ cat > /home/timbre/app/latest.json << EOT1
   "changelog": "Nueva versión"
 }
 EOT1
+
+scp app/build/outputs/apk/release/app-release.apk app.rapetti.name:/var/www/html/timbre/timbre-$NEWVERSIONID.apk
+scp app/build/outputs/apk/release/latest.json app.rapetti.name:/var/www/html/timbre/latest.json
 
 exit 0
